@@ -97,7 +97,7 @@ final class Kernel
             $h = $q->header('authorization') ?? '';
             $ok = str_starts_with($h, 'Basic ') && hash_equals(base64_encode($user . ':' . $pass), substr($h, 6));
             if (!$ok) {
-                return new Response(401, 'Authentication required', ['WWW-Authenticate' => 'Basic realm="Blissful Gigs testers"']);
+                return new Response(401, 'Authentication required', ['WWW-Authenticate' => 'Basic realm="Blissful Studio testers"']);
             }
         }
         if ($path === null || !is_file($path)) {

@@ -296,7 +296,7 @@ final class BookingService
                     throw ApiError::conflict('proposal_expired', 'The proposed time has already passed.');
                 }
                 if (self::hasConflict($db, (int) $b['musician_id'], $start, (int) $p['new_duration_minutes'], (int) $b['setup_minutes'], $bookingId)) {
-                    throw ApiError::conflict('schedule_conflict', 'The musician has another booking at the proposed time.');
+                    throw ApiError::conflict('schedule_conflict', 'The instrumentalist has another booking at the proposed time.');
                 }
                 $db->exec('UPDATE bookings SET starts_at = ?, ends_at = ?, reminder_sent_at = NULL, version = version + 1, updated_at = ? WHERE id = ?',
                     [Clock::db($start), Clock::db(Clock::plusMinutes($start, (int) $p['new_duration_minutes'])), $now, $bookingId]);

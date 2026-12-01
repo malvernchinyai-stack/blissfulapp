@@ -51,7 +51,7 @@ final class Totp
         return null;
     }
 
-    public static function uri(string $secret, string $account, string $issuer = 'Blissful Gigs'): string
+    public static function uri(string $secret, string $account, string $issuer = 'Blissful Studio'): string
     {
         return 'otpauth://totp/' . rawurlencode($issuer . ':' . $account) . '?secret=' . $secret . '&issuer=' . rawurlencode($issuer);
     }

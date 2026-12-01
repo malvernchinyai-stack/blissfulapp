@@ -20,7 +20,10 @@ abstract class TestCase extends Base
 
     protected function setUp(): void
     {
-        Clock::freeze(null);
+        // Start every test at 14:00 UTC today. Tests schedule events "+10 days at 12:00" and then travel by
+        // whole days and hours; with the real time of day those offsets only worked when CI ran after
+        // about 11:00 UTC, so early-morning runs failed for reasons unrelated to the code under test.
+        Clock::freeze(new \DateTimeImmutable('today 14:00', new \DateTimeZone('UTC')));
         $db = Db::get();
         $db->pdo()->exec('SET FOREIGN_KEY_CHECKS = 0');
         foreach ($db->all('SHOW TABLES') as $row) {

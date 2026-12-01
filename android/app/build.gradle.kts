@@ -13,12 +13,12 @@ fun firebaseField(name: String): String = "\"" + (System.getenv(name) ?: project
 
 android {
     namespace = "zw.co.blissfulevents.gigs"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "zw.co.blissfulevents.gigs"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -47,7 +47,7 @@ android {
             applicationIdSuffix = ".dev"
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
             buildConfigField("String", "ENVIRONMENT", "\"Development\"")
-            resValue("string", "app_name", "Blissful Gigs (Dev)")
+            resValue("string", "app_name", "Blissful Studio (Dev)")
         }
         create("staging") {
             // The installable test APK distributed from app.blissfulevents.co.zw.
@@ -59,7 +59,7 @@ android {
             matchingFallbacks += listOf("release")
             buildConfigField("String", "API_BASE_URL", "\"https://app.blissfulevents.co.zw/api/\"")
             buildConfigField("String", "ENVIRONMENT", "\"Testing\"")
-            resValue("string", "app_name", "Blissful Gigs (Testing)")
+            resValue("string", "app_name", "Blissful Studio (Testing)")
         }
         release {
             isMinifyEnabled = true
@@ -69,7 +69,7 @@ android {
             if (release.storeFile != null) signingConfig = release
             buildConfigField("String", "API_BASE_URL", "\"$productionApiBaseUrl\"")
             buildConfigField("String", "ENVIRONMENT", "\"Production\"")
-            resValue("string", "app_name", "Blissful Gigs")
+            resValue("string", "app_name", "Blissful Studio")
         }
     }
 

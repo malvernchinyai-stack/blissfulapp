@@ -1,4 +1,4 @@
-# Blissful Gigs — by Blissful Studios
+# Blissful Studio — by Blissful Events & Facilities
 
 A marketplace that connects musicians with churches, event planners, venues, businesses and individuals.
 Clients post a request with a budget, musicians send offers, the client compares and books, then both sides

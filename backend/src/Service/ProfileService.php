@@ -13,8 +13,8 @@ final class ProfileService
     /** What each badge actually means — shown verbatim in the app. Only approved checks are ever returned. */
     public const VERIFICATION_LABELS = [
         'email' => ['label' => 'Email confirmed', 'explains' => 'The account holder entered a code sent to their email address.'],
-        'identity' => ['label' => 'ID checked', 'explains' => 'Blissful Studios staff compared a government ID document with the profile name. This does not check skills or conduct.'],
-        'portfolio' => ['label' => 'Samples reviewed', 'explains' => 'Blissful Studios staff listened to or watched the performance samples on this profile.'],
+        'identity' => ['label' => 'ID checked', 'explains' => 'Blissful Studio staff compared a government ID document with the profile name. This does not check skills or conduct.'],
+        'portfolio' => ['label' => 'Samples reviewed', 'explains' => 'Blissful Studio staff listened to or watched the performance samples on this profile.'],
     ];
 
     public const ORG_TYPES = ['individual', 'church', 'event_planner', 'venue', 'business', 'organization'];
@@ -129,7 +129,7 @@ final class ProfileService
         $p = $db->one("SELECT m.*, u.status, u.email_verified_at FROM musician_profiles m JOIN users u ON u.id = m.user_id
                        WHERE m.user_id = ? AND u.status = 'active'", [$musicianId]);
         if ($p === null) {
-            throw ApiError::notFound('Musician');
+            throw ApiError::notFound('Instrumentalist');
         }
         $instruments = $db->all('SELECT i.id, i.name FROM musician_instruments mi JOIN instruments i ON i.id = mi.instrument_id WHERE mi.musician_id = ? ORDER BY i.sort_order', [$musicianId]);
         $genres = $db->all('SELECT g.id, g.name FROM musician_genres mg JOIN genres g ON g.id = mg.genre_id WHERE mg.musician_id = ? ORDER BY g.name', [$musicianId]);
@@ -376,7 +376,7 @@ final class ProfileService
     private function requireMusicianProfile(int $userId): void
     {
         if (!Db::get()->value('SELECT 1 FROM musician_profiles WHERE user_id = ?', [$userId])) {
-            throw ApiError::conflict('musician_profile_required', 'Create your musician profile first.');
+            throw ApiError::conflict('musician_profile_required', 'Create your instrumentalist profile first.');
         }
     }
 

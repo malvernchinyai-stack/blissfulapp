@@ -29,7 +29,7 @@ final class Mailer
                 "To: {$to}\nSubject: {$subject}\n\n{$text}\n");
             return true;
         }
-        $headers = "From: Blissful Gigs <{$from}>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+        $headers = "From: Blissful Studio <{$from}>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
         $ok = mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $headers, '-f' . $from);
         if (!$ok) {
             Log::warning('mail_failed', ['subject' => $subject]);

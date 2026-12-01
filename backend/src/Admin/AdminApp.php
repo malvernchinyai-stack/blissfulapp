@@ -195,7 +195,7 @@ final class AdminApp
         $since = Clock::db(Clock::now()->modify('-30 days'));
         $stats = [
             'Active users' => $db->value("SELECT COUNT(*) FROM users WHERE status = 'active'"),
-            'Musicians' => $db->value('SELECT COUNT(*) FROM musician_profiles'),
+            'Instrumentalists' => $db->value('SELECT COUNT(*) FROM musician_profiles'),
             'Open requests' => $db->value("SELECT COUNT(*) FROM requests WHERE status = 'open'"),
             'Requests (30 days)' => $db->value('SELECT COUNT(*) FROM requests WHERE created_at >= ?', [$since]),
             'Offers (30 days)' => $db->value('SELECT COUNT(*) FROM offers WHERE created_at >= ?', [$since]),
@@ -275,7 +275,7 @@ final class AdminApp
             . $this->dl('Name', $u['display_name']) . $this->dl('Email', $u['email']) . $this->dl('Phone', (string) $u['phone'])
             . $this->dl('Status', $u['status']) . $this->dl('Email verified', $u['email_verified_at'] ? 'yes' : 'no')
             . $this->dl('Client', ($cp['name'] ?? '') . ' (' . ($cp['org_type'] ?? '') . ')')
-            . ($mp ? $this->dl('Musician', $mp['stage_name'] . ' · ' . $mp['city'] . ' · ' . $mp['completed_count'] . ' completed') : '')
+            . ($mp ? $this->dl('Instrumentalist', $mp['stage_name'] . ' · ' . $mp['city'] . ' · ' . $mp['completed_count'] . ' completed') : '')
             . '</dl>';
         if ($this->can('users.write')) {
             $html .= '<form method="post" class="inline">' . $this->csrf() . '<input name="reason" placeholder="Reason (kept in audit log)" required>'
@@ -368,7 +368,7 @@ final class AdminApp
             throw ApiError::notFound('Booking');
         }
         $html = '<dl>' . $this->dl('Event', $b['title']) . $this->dl('Status', $b['status'])
-            . $this->dl('Client', $b['client'] . ' (#' . $b['client_id'] . ')') . $this->dl('Musician', $b['stage_name'] . ' (#' . $b['musician_id'] . ')')
+            . $this->dl('Client', $b['client'] . ' (#' . $b['client_id'] . ')') . $this->dl('Instrumentalist', $b['stage_name'] . ' (#' . $b['musician_id'] . ')')
             . $this->dl('Starts', $b['starts_at'] . ' UTC (' . $b['timezone'] . ')') . $this->dl('Total', Money::format((int) $b['total_minor'], $b['currency']))
             . $this->dl('Cancel reason', (string) $b['cancel_reason']) . '</dl>';
         $html .= '<h2>Timeline</h2>' . $this->table(['When (UTC)', 'Event', 'Actor', 'Detail'], array_map(fn ($e) => [
@@ -479,7 +479,7 @@ final class AdminApp
             (int) $r['id'], $this->h($r['reference']), $this->h(Money::format((int) $r['amount_minor'], $r['currency'])), $this->h($r['method']),
             '<form method="post" class="inline">' . $this->csrf() . '<input type="hidden" name="kind" value="refund"><input type="hidden" name="id" value="' . (int) $r['id'] . '"><button>Mark refunded</button></form>',
         ], $db->all("SELECT f.*, p.reference, p.currency FROM refunds f JOIN payments p ON p.id = f.payment_id WHERE f.status = 'pending' ORDER BY f.id")), true);
-        $html .= '<h2>Musician payouts due</h2>' . $this->table(['Payout', 'Booking', 'Musician', 'Amount', 'Action'], array_map(fn ($p) => [
+        $html .= '<h2>Instrumentalist payouts due</h2>' . $this->table(['Payout', 'Booking', 'Instrumentalist', 'Amount', 'Action'], array_map(fn ($p) => [
             (int) $p['id'], '<a href="/admin/bookings/' . (int) $p['booking_id'] . '">#' . (int) $p['booking_id'] . '</a>', $this->h($p['stage_name']),
             $this->h(Money::format((int) $p['amount_minor'], $p['currency'])),
             '<form method="post" class="inline">' . $this->csrf() . '<input type="hidden" name="kind" value="payout"><input type="hidden" name="id" value="' . (int) $p['id'] . '">'
@@ -551,7 +551,7 @@ final class AdminApp
         foreach (array_values($policy['tiers'] ?? []) as $i => $t) {
             $html .= '<div>If cancelled at least <input name="tier_hours_' . $i . '" value="' . (int) $t['min_hours_before'] . '" size="4"> hours before start, charge <input name="tier_pct_' . $i . '" value="' . intdiv((int) $t['charge_bps'], 100) . '" size="4">%</div>';
         }
-        $html .= '<p class="muted small">Musician cancellations never charge the client.</p></fieldset><button>Save settings</button></form>';
+        $html .= '<p class="muted small">Instrumentalist cancellations never charge the client.</p></fieldset><button>Save settings</button></form>';
         return $this->page('Platform settings', $html);
     }
 
@@ -574,8 +574,8 @@ final class AdminApp
             $links .= '<form method="post" action="/admin/logout" class="inline">' . $this->csrf() . '<button class="link">Sign out (' . $this->h($this->staff['email']) . ')</button></form>';
         }
         $html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<meta name="robots" content="noindex, nofollow"><title>' . $this->h($title) . ' · Blissful Gigs Admin</title><style nonce="' . $this->nonce . '">'
-            . ':root{--plum:#3b1f4a;--gold:#e0a526;--ink:#1d1a20;--muted:#6b6470;--line:#e5e0e8;--bg:#faf8fb;--err:#b3261e}'
+            . '<meta name="robots" content="noindex, nofollow"><title>' . $this->h($title) . ' · Blissful Studio Admin</title><style nonce="' . $this->nonce . '">'
+            . ':root{--plum:#4a0060;--gold:#f2b51c;--ink:#1d1a20;--muted:#6b6470;--line:#e5e0e8;--bg:#faf8fb;--err:#b3261e}'
             . 'body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}'
             . '.banner{background:var(--gold);color:#1d1a20;text-align:center;font-weight:700;padding:4px;font-size:13px}'
             . 'header{background:var(--plum);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}header strong{margin-right:12px}'
@@ -589,7 +589,7 @@ final class AdminApp
             . '.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}'
             . 'dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px}dt{color:var(--muted)}.card{max-width:420px;margin:40px auto;background:#fff;padding:24px;border-radius:12px;border:1px solid var(--line)}'
             . '.card label{display:block;margin:12px 0}.card input{width:100%;box-sizing:border-box}.scroll{overflow-x:auto}'
-            . '</style></head><body>' . $banner . '<header><strong>Blissful Gigs · Admin</strong>' . $links . '</header>'
+            . '</style></head><body>' . $banner . '<header><strong>Blissful Studio · Admin</strong>' . $links . '</header>'
             . '<main>' . ($nav ? '<h1>' . $this->h($title) . '</h1>' . $body : '<div class="card"><h1>' . $this->h($title) . '</h1>' . $body . '</div>') . '</main></body></html>';
         $r = Response::html($html, $status);
         $r->headers['Content-Security-Policy'] = "default-src 'none'; style-src 'nonce-{$this->nonce}'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";

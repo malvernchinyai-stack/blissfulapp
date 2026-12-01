@@ -60,7 +60,7 @@ fun MusicianPublicProfileScreen(id: Long, onBack: () -> Unit, onOpenUrl: (String
     var reporting by remember { mutableStateOf(false) }
     var blocking by remember { mutableStateOf(false) }
     val isMe = c.session.me?.id == id
-    AppScaffold("Musician", onBack = onBack, snackbar = snack, actions = {
+    AppScaffold("Instrumentalist", onBack = onBack, snackbar = snack, actions = {
         if (!isMe) {
             IconButton(onClick = { reporting = true }) { Icon(Icons.Filled.Flag, "Report") }
             IconButton(onClick = { blocking = true }) { Icon(Icons.Filled.Block, "Block") }
@@ -82,7 +82,7 @@ fun MusicianPublicProfileScreen(id: Long, onBack: () -> Unit, onOpenUrl: (String
                 SectionCard {
                     InfoRow("Instruments & services", p.instruments.joinToString(", ") { it.name })
                     InfoRow("Genres", p.genres.joinToString(", ") { it.name })
-                    InfoRow("Experience", "${p.yearsExperience} years · ${p.completedBookings} gigs completed on Blissful Gigs")
+                    InfoRow("Experience", "${p.yearsExperience} years · ${p.completedBookings} gigs completed on Blissful Studio")
                     InfoRow("Typical rate", p.typicalRateMinor.takeIf { it > 0 }?.let { MoneyFormat.format(it, p.currency) + " per event" })
                     InfoRow("About", p.bio)
                     InfoRow("Brings", p.equipmentProvided)
@@ -102,7 +102,7 @@ fun MusicianPublicProfileScreen(id: Long, onBack: () -> Unit, onOpenUrl: (String
         }
     }
     if (reporting) ReportDialog("user", id) { reporting = false; if (it.isNotBlank()) vm.showMessage(it) }
-    if (blocking) ConfirmDialog("Block this musician?", "They won't see your requests or message you, and you won't see them in search.", "Block",
+    if (blocking) ConfirmDialog("Block this instrumentalist?", "They won't see your requests or message you, and you won't see them in search.", "Block",
         onConfirm = { blocking = false; vm.act("Blocked.", { c.api.block(id) }) }, onDismiss = { blocking = false }, destructive = true)
 }
 

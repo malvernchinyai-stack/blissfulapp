@@ -99,9 +99,9 @@ fun AccountScreen(
             }
             SectionCard(title = "Mode") {
                 val musician = me?.activeRole == "musician"
-                Text(if (musician) "You're using Blissful Gigs as a musician." else "You're using Blissful Gigs as a client.")
+                Text(if (musician) "You're using Blissful Studio as an instrumentalist." else "You're using Blissful Studio as a client.")
                 Spacer(Modifier.width(4.dp))
-                PrimaryButton(if (musician) "Switch to booking musicians" else "Switch to musician mode", busy = switching, onClick = {
+                PrimaryButton(if (musician) "Switch to booking instrumentalists" else "Switch to instrumentalist mode", busy = switching, onClick = {
                     switching = true
                     scope.launch {
                         val r = c.session.switchRole(if (musician) "client" else "musician")
@@ -112,7 +112,7 @@ fun AccountScreen(
             }
             SectionCard(title = "Profile") {
                 MenuRow("Client profile (name, organisation, phone)", onEditClient)
-                MenuRow(if (me?.hasMusicianProfile == true) "Musician profile, samples & verification" else "Create a musician profile", onEditMusician)
+                MenuRow(if (me?.hasMusicianProfile == true) "Instrumentalist profile, samples & verification" else "Create an instrumentalist profile", onEditMusician)
             }
             SectionCard(title = "Settings & privacy") {
                 MenuRow("Notifications", onPrefs)
@@ -178,7 +178,7 @@ fun EditClientProfileScreen(onBack: () -> Unit) {
                 Field(city, { city = it }, "City")
                 Field(area, { area = it }, "Area")
                 Field(phone, { phone = it }, "Mobile number", keyboard = KeyboardType.Phone, error = fields["phone"],
-                    help = "Only shown to musicians you have a confirmed booking with.")
+                    help = "Only shown to instrumentalists you have a confirmed booking with.")
                 Field(bio, { bio = it }, "About (optional)", singleLine = false, minLines = 3)
                 PrimaryButton("Save", busy = busy, onClick = {
                     vm.act("Profile saved.", {
@@ -301,7 +301,7 @@ fun SupportScreen(onBack: () -> Unit) {
     AppScaffold("Support", onBack = onBack) { m ->
         Column(m.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (sent) {
-                Text("Message sent. Blissful Studios will reply to ${c.session.me?.email ?: "your email"}.")
+                Text("Message sent. Blissful Studio will reply to ${c.session.me?.email ?: "your email"}.")
                 PrimaryButton("Done", onBack)
             } else {
                 Text("For a problem with a specific booking, open the booking and use \"Report a problem\" — it pauses payout while we review.",

@@ -28,7 +28,7 @@ suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> = try {
 } catch (e: HttpException) {
     ApiResult.Err(parseHttpError(e.code(), e.response()?.errorBody()?.string()))
 } catch (e: IOException) {
-    ApiResult.Err(Failure("Can't reach Blissful Gigs. Check your internet connection and try again.", "offline", offline = true))
+    ApiResult.Err(Failure("Can't reach Blissful Studio. Check your internet connection and try again.", "offline", offline = true))
 } catch (e: SerializationException) {
     ApiResult.Err(Failure("The app received an unexpected response. Please update the app or try again later.", "bad_response"))
 }

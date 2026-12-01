@@ -94,6 +94,7 @@ say "Running migrations"
 # ---- web files
 say "Installing web files into $WEB_ROOT"
 for f in index.php .htaccess robots.txt; do cp "$APP_DIR/public/$f" "$WEB_ROOT/$f"; done
+mkdir -p "$WEB_ROOT/assets" && cp "$APP_DIR"/public/assets/* "$WEB_ROOT/assets/" && chmod 755 "$WEB_ROOT/assets" && chmod 644 "$WEB_ROOT"/assets/*
 printf '%s\n' "$APP_DIR" > "$WEB_ROOT/.app-path"
 chmod 644 "$WEB_ROOT/index.php" "$WEB_ROOT/.htaccess" "$WEB_ROOT/robots.txt" "$WEB_ROOT/.app-path"
 # DirectAdmin creates a placeholder index.html that would shadow index.php

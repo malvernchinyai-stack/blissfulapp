@@ -107,6 +107,32 @@ final class ProfileMoneyTest extends TestCase
         $svc->store($u['id'], 'avatar', ['tmp_name' => $big, 'size' => 6_000_000, 'error' => UPLOAD_ERR_OK], true);
     }
 
+    public function testUploadedPhotosLoseMetadataAndHiddenData(): void
+    {
+        $u = $this->user('exif@example.test');
+        $img = imagecreatetruecolor(3000, 20);
+        ob_start();
+        imagejpeg($img);
+        $jpeg = (string) ob_get_clean();
+        // Insert an APP1 (EXIF) segment carrying a location marker, and hide a payload after the image.
+        $exif = "Exif\0\0" . 'GPS-SECRET-17.8292S-31.0522E';
+        $app1 = "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif;
+        $tmp = tempnam(sys_get_temp_dir(), 'up');
+        file_put_contents($tmp, substr($jpeg, 0, 2) . $app1 . substr($jpeg, 2) . '<?php echo "hidden";');
+        $this->assertStringContainsString('GPS-SECRET', (string) file_get_contents($tmp));
+
+        $f = (new FileService())->store($u['id'], 'avatar', ['tmp_name' => $tmp, 'size' => filesize($tmp), 'error' => UPLOAD_ERR_OK], true);
+        $row = Db::get()->one('SELECT * FROM files WHERE id = ?', [$f['id']]);
+        $path = Config::storagePath('uploads/public/' . $row['storage_name']);
+        $stored = (string) file_get_contents($path);
+        $this->assertStringNotContainsString('GPS-SECRET', $stored, 'EXIF metadata is removed');
+        $this->assertStringNotContainsString('<?php', $stored, 'data hidden after the image is removed');
+        $size = getimagesize($path);
+        $this->assertSame([2048, 14], [$size[0], $size[1]], 'large photos are scaled to 2048 px on the longest side');
+        $this->assertSame(strlen($stored), (int) $row['size_bytes'], 'recorded size matches the re-encoded file');
+        $this->assertSame(hash('sha256', $stored), $row['sha256']);
+    }
+
     public function testTotpMatchesRfc6238Vector(): void
     {
         // RFC 6238 Appendix B, SHA-1 secret "12345678901234567890" at T=59 → 94287082 (8 digits) → last 6: 287082

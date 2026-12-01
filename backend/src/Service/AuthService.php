@@ -44,8 +44,8 @@ final class AuthService
         $now = Clock::db();
         $existing = $db->one('SELECT id, email_verified_at, status FROM users WHERE email = ?', [$email]);
         if ($existing !== null && ($existing['email_verified_at'] !== null || $existing['status'] !== 'active')) {
-            Mailer::send($email, 'Sign-up attempt on your Blissful Gigs account',
-                "Someone tried to create a Blissful Gigs account with this email address.\n\n"
+            Mailer::send($email, 'Sign-up attempt on your Blissful Studio account',
+                "Someone tried to create a Blissful Studio account with this email address.\n\n"
                 . "If it was you, sign in instead or use \"Forgot password\". If it wasn't you, you can ignore this message.");
             return ['status' => 'verification_sent'];
         }
@@ -66,7 +66,7 @@ final class AuthService
             return $id;
         });
         $code = $this->issueCode($userId, 'email_verify');
-        Mailer::send($email, 'Your Blissful Gigs verification code',
+        Mailer::send($email, 'Your Blissful Studio verification code',
             "Your verification code is {$code}. It expires in " . self::CODE_TTL_MIN . " minutes.\n\nIf you didn't request this, ignore this email.");
         return ['status' => 'verification_sent'];
     }
@@ -98,7 +98,7 @@ final class AuthService
         $user = Db::get()->one('SELECT id FROM users WHERE email = ? AND email_verified_at IS NULL AND status = ?', [$email, 'active']);
         if ($user !== null) {
             $code = $this->issueCode((int) $user['id'], 'email_verify');
-            Mailer::send($email, 'Your Blissful Gigs verification code', "Your verification code is {$code}.");
+            Mailer::send($email, 'Your Blissful Studio verification code', "Your verification code is {$code}.");
         }
         return ['status' => 'verification_sent'];
     }
@@ -186,7 +186,7 @@ final class AuthService
             $user = Db::get()->one('SELECT id FROM users WHERE email = ? AND status = ?', [$email, 'active']);
             if ($user !== null) {
                 $code = $this->issueCode((int) $user['id'], 'password_reset');
-                Mailer::send($email, 'Reset your Blissful Gigs password',
+                Mailer::send($email, 'Reset your Blissful Studio password',
                     "Your password reset code is {$code}. It expires in " . self::CODE_TTL_MIN . " minutes.\n\nIf you didn't ask for this, you can ignore this email.");
             }
         }

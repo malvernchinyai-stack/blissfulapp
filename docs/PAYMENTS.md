@@ -18,7 +18,7 @@
 | **Paynow provider** (hosted checkout; EcoCash/OneMoney/cards happen on Paynow's page) | Implemented from Paynow's integration protocol; hash logic unit-tested; **never run against Paynow's servers** |
 | Live mode | **Disabled**: refuses to start unless `PAYMENTS_LIVE_ENABLED=true` |
 
-No card or mobile-money details ever reach Blissful Gigs.
+No card or mobile-money details ever reach Blissful Studio.
 
 ## Activating Paynow (test mode first)
 1. Blissful Events & Facilities registers a Paynow merchant account (business documents required by Paynow).

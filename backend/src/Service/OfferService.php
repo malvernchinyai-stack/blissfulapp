@@ -29,7 +29,7 @@ final class OfferService
 
         $db = Db::get();
         if (!$db->value('SELECT 1 FROM musician_profiles WHERE user_id = ?', [$musicianId])) {
-            throw ApiError::conflict('musician_profile_required', 'Create your musician profile before making offers.');
+            throw ApiError::conflict('musician_profile_required', 'Create your instrumentalist profile before making offers.');
         }
         $offerId = $db->tx(function (Db $db) use ($musicianId, $requestId, $positionId, $price, $extras, $extrasNote, $included, $message) {
             $r = $db->one('SELECT * FROM requests WHERE id = ? FOR UPDATE', [$requestId]);
@@ -140,7 +140,7 @@ final class OfferService
             $db->exec("UPDATE offers SET status = 'withdrawn', updated_at = ? WHERE id = ?", [Clock::db(), $offerId]);
             self::revision($db, $offerId, $musicianId, 'withdrawn', (int) $o['price_minor'], (int) $o['extras_minor'], null, (int) $o['version']);
             $clientId = (int) $db->value('SELECT client_id FROM requests WHERE id = ?', [$o['request_id']]);
-            NotificationService::send($clientId, 'offer_withdrawn', 'An offer was withdrawn', 'A musician withdrew their offer.',
+            NotificationService::send($clientId, 'offer_withdrawn', 'An offer was withdrawn', 'An instrumentalist withdrew their offer.',
                 ['request_id' => (int) $o['request_id'], 'offer_id' => $offerId], "offer_withdrawn:{$offerId}:v{$o['version']}");
         });
         return $this->view($offerId, $musicianId);
@@ -248,7 +248,7 @@ final class OfferService
                 throw ApiError::conflict('offer_changed', 'The offer changed after you opened it. Please review the new terms.');
             }
             if ($o['counter_price_minor'] !== null) {
-                throw ApiError::conflict('counter_pending', 'Your counter-proposal is waiting for the musician. Withdraw it or wait for an answer.');
+                throw ApiError::conflict('counter_pending', 'Your counter-proposal is waiting for the instrumentalist. Withdraw it or wait for an answer.');
             }
             if ($r['status'] !== 'open' || Clock::fromDb($r['starts_at']) <= Clock::now() || Clock::fromDb($r['offer_deadline']) <= Clock::now()) {
                 throw ApiError::conflict('request_closed', 'This request has closed. Extend the deadline to keep choosing.');
@@ -258,15 +258,15 @@ final class OfferService
             }
             $musicianId = (int) $o['musician_id'];
             if ($db->value("SELECT 1 FROM users WHERE id = ? AND status = 'active'", [$musicianId]) === null) {
-                throw ApiError::conflict('musician_unavailable', 'This musician is no longer available.');
+                throw ApiError::conflict('musician_unavailable', 'This instrumentalist is no longer available.');
             }
             if ($db->value("SELECT 1 FROM bookings WHERE request_id = ? AND musician_id = ? AND status IN ('confirmed','in_progress','completed','disputed')",
                 [$r['id'], $musicianId])) {
-                throw ApiError::conflict('already_booked', 'This musician is already booked for this event.');
+                throw ApiError::conflict('already_booked', 'This instrumentalist is already booked for this event.');
             }
             $start = Clock::fromDb($r['starts_at']);
             if (BookingService::hasConflict($db, $musicianId, $start, (int) $r['duration_minutes'], (int) $r['setup_minutes'], null)) {
-                throw ApiError::conflict('schedule_conflict', 'The musician has another booking at this time.');
+                throw ApiError::conflict('schedule_conflict', 'The instrumentalist has another booking at this time.');
             }
             $feeBps = Settings::int('platform_fee_bps', 1000);
             $b = Money::breakdown((int) $o['price_minor'], (int) $o['extras_minor'], $feeBps);
@@ -298,7 +298,7 @@ final class OfferService
                     $db->exec("UPDATE offers SET status = 'rejected', updated_at = ? WHERE id = ?", [$now, $other['id']]);
                     self::revision($db, (int) $other['id'], $clientId, 'rejected', (int) $other['price_minor'], (int) $other['extras_minor'], 'Position filled', (int) $other['version']);
                     NotificationService::send((int) $other['musician_id'], 'offer_rejected', 'Position filled',
-                        "Another musician was chosen for \"{$r['title']}\".", ['request_id' => (int) $r['id'], 'offer_id' => (int) $other['id']], "offer_rejected:{$other['id']}");
+                        "Another instrumentalist was chosen for \"{$r['title']}\".", ['request_id' => (int) $r['id'], 'offer_id' => (int) $other['id']], "offer_rejected:{$other['id']}");
                 }
             }
             $openLeft = (int) $db->value("SELECT COUNT(*) FROM request_positions WHERE request_id = ? AND status = 'open'", [$r['id']]);
