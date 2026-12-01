@@ -29,7 +29,8 @@ class ApiClientTest {
     @Before fun setUp() { server = MockWebServer(); server.start() }
     @After fun tearDown() { server.shutdown() }
 
-    private fun client(tokens: MemoryTokenStore) = ApiClient(server.url("/api/").toString(), tokens, "test", timeoutSeconds = 5)
+    private fun client(tokens: MemoryTokenStore, timeoutSeconds: Long = 5) =
+        ApiClient(server.url("/api/").toString(), tokens, "test", timeoutSeconds = timeoutSeconds)
 
     @Test fun expiredAccessTokenIsRefreshedOnceAndRetried() = runTest {
         val tokens = MemoryTokenStore().apply { save("old-access", "refresh-1") }
@@ -103,8 +104,10 @@ class ApiClientTest {
 
     @Test fun timeoutIsReportedAsOffline() = runTest {
         val tokens = MemoryTokenStore().apply { save("tok", "ref") }
-        server.enqueue(MockResponse().setBody(me).setHeadersDelay(10, TimeUnit.SECONDS))
-        val r = apiCall { client(tokens).api.me() }
+        // Client gives up after 1 s; the server answers at 3 s. The gap must stay well under MockWebServer's
+        // 5 s shutdown wait, otherwise tearDown races the still-sleeping server thread and throws IOException.
+        server.enqueue(MockResponse().setBody(me).setHeadersDelay(3, TimeUnit.SECONDS))
+        val r = apiCall { client(tokens, timeoutSeconds = 1).api.me() }
         assertTrue((r as ApiResult.Err).failure.offline)
     }
 

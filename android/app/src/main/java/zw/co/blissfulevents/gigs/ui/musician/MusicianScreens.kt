@@ -91,7 +91,7 @@ fun FeedScreen(onOpen: (Long) -> Unit, onEditProfile: () -> Unit) {
     AppScaffold("Gigs for you") { m ->
         Column(m.fillMaxSize()) {
             if (me?.hasMusicianProfile == false) {
-                SectionCard(Modifier.padding(16.dp), title = "Set up your musician profile") {
+                SectionCard(Modifier.padding(16.dp), title = "Set up your instrumentalist profile") {
                     Text("Add your instruments, area and rates so we can match you with requests.")
                     Spacer(Modifier.height(8.dp))
                     PrimaryButton("Create profile", onEditProfile)
@@ -167,7 +167,7 @@ fun EditMusicianProfileScreen(onBack: () -> Unit) {
     val snack = remember { SnackbarHostState() }
     MessageEffect(msg, snack) { vm.consumeMessage() }
 
-    AppScaffold("Musician profile", onBack = onBack, snackbar = snack) { m ->
+    AppScaffold("Instrumentalist profile", onBack = onBack, snackbar = snack) { m ->
         Stateful(state, onRetry = { vm.load() }, modifier = m) { profiles ->
             val p: MusicianProfile? = profiles.musician
             var stage by rememberSaveable { mutableStateOf(p?.stageName ?: c.session.me?.displayName.orEmpty()) }
@@ -275,7 +275,7 @@ fun EditMusicianProfileScreen(onBack: () -> Unit) {
                         }) { Text("Add video link") }
                     }
                     SectionCard(title = "Verification") {
-                        Text("Badges only appear after Blissful Studios staff complete a check. Each badge explains exactly what was checked.", style = MaterialTheme.typography.bodySmall)
+                        Text("Badges only appear after Blissful Studio staff complete a check. Each badge explains exactly what was checked.", style = MaterialTheme.typography.bodySmall)
                         p.verifications.forEach { v -> Text("✓ ${v.label}: ${v.explains}", style = MaterialTheme.typography.bodySmall) }
                         p.pendingVerifications.forEach { k -> Text("⏳ ${Labels.human(k)} check pending", style = MaterialTheme.typography.bodySmall) }
                         if (p.verifications.none { it.kind == "identity" } && "identity" !in p.pendingVerifications) {

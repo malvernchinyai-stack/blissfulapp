@@ -1,6 +1,6 @@
-# Blissful Gigs — Architecture
+# Blissful Studio — Architecture
 
-Blissful Gigs is the musician-booking marketplace of **Blissful Studios** (Blissful Events & Facilities, Harare).
+Blissful Studio is the musician-booking marketplace of **Blissful Studios** (Blissful Events & Facilities, Harare).
 Clients publish a request with a proposed budget, musicians respond with offers, the client picks one, and the
 platform turns that into a confirmed booking with chat, status tracking, payment and reviews.
 

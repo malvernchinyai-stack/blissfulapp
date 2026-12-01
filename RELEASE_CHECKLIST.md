@@ -28,12 +28,12 @@
 - [ ] Restore drill repeated on the server.
 
 ## Business decisions still needed
-- [ ] Confirm brand: app name "Blissful Gigs" and colours (plum #3B1F4A / gold #E0A526) vs Blissful's official palette and logo.
+- [x] Brand confirmed (1 Dec 2026): app name "Blissful Studio"; colours from the Blissful Studio logo (purple #4A0060, plum #34013B, violet #7A1FA2, gold #F2B51C, amber #D07000); gold "B" with pulse as the app icon.
 - [ ] Confirm 10% client fee, cancellation tiers (72h / 24h), 48h dispute window, 48h auto-complete.
-- [ ] Musician cancellation penalties (currently none beyond losing the booking).
-- [ ] Payout timing and method for musicians; who in finance processes them.
+- [ ] Instrumentalist cancellation penalties (currently none beyond losing the booking).
+- [ ] Payout timing and method for instrumentalists; who in finance processes them.
 - [ ] Add ZiG? (schema supports more currencies; Paynow USD/ZiG rules to confirm).
-- [ ] What "approved music service providers" means: should musicians need staff approval before offering?
+- [ ] What "approved music service providers" means: should instrumentalists need staff approval before offering?
 - [ ] Support email address and response times.
 
 ## Legal / external approvals

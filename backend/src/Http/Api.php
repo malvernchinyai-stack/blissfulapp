@@ -175,7 +175,7 @@ final class Api
             return Response::error(ApiError::unauthorized($token === null ? 'Please sign in.' : 'Your session has expired. Please sign in again.'));
         }
         if (($opts['role'] ?? null) === 'musician' && !(int) $q->user['is_musician']) {
-            return Response::error(ApiError::forbidden('Switch on your musician role to use this feature.'));
+            return Response::error(ApiError::forbidden('Switch on your instrumentalist role to use this feature.'));
         }
         $bucket = $q->user !== null ? 'api:user:' . $q->user['id'] : 'api:ip:' . $q->ip;
         if (!RateLimiter::hit($bucket, $q->user !== null ? 180 : 60, 60)) {

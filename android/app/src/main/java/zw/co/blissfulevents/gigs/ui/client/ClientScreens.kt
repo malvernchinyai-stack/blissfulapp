@@ -104,7 +104,7 @@ fun ClientRequestsScreen(onCreate: () -> Unit, onOpen: (Long) -> Unit) {
             PullToRefreshBox(isRefreshing = (state as? zw.co.blissfulevents.gigs.ui.common.UiState.Ready<*>)?.refreshing == true, onRefresh = { vm.load() }) {
                 Stateful(state, onRetry = { vm.load() }) { page ->
                     if (page.items.isEmpty()) {
-                        EmptyBox("No requests here", "Post a request with your date, instruments and budget. Musicians will send you offers.") {
+                        EmptyBox("No requests here", "Post a request with your date, instruments and budget. Instrumentalists will send you offers.") {
                             PrimaryButton("Post a request", onCreate)
                         }
                     } else {
@@ -210,12 +210,12 @@ fun CreateRequestScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
             }
             SectionCard(title = "Location") {
                 Field(city, { city = it }, "City or town", error = fe["city"])
-                Field(area, { area = it }, "Suburb / area (shown to musicians)")
+                Field(area, { area = it }, "Suburb / area (shown to instrumentalists)")
                 Field(venue, { venue = it }, "Venue name (optional)")
-                Field(address, { address = it }, "Exact address (private)", help = "Only shared with musicians you book.", singleLine = false)
+                Field(address, { address = it }, "Exact address (private)", help = "Only shared with instrumentalists you book.", singleLine = false)
                 Field(travel, { travel = it }, "Travel or parking notes (optional)", singleLine = false)
             }
-            SectionCard(title = "Musicians needed") {
+            SectionCard(title = "Instrumentalists needed") {
                 Text("Add one position per instrument. Set how many players you need and your budget per player (USD).", style = MaterialTheme.typography.bodySmall)
                 positions.forEachIndexed { i, p ->
                     Spacer(Modifier.height(8.dp))
@@ -334,7 +334,7 @@ fun SearchMusiciansScreen(onOpen: (Long) -> Unit) {
     val snack = remember { SnackbarHostState() }
     val msg by vm.message.collectAsState()
     MessageEffect(msg, snack) { vm.consumeMessage() }
-    AppScaffold("Find musicians", snackbar = snack) { m ->
+    AppScaffold("Find instrumentalists", snackbar = snack) { m ->
         Column(m.fillMaxSize()) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Field(q, { q = it }, "Search by name", Modifier.weight(1f))
@@ -350,7 +350,7 @@ fun SearchMusiciansScreen(onOpen: (Long) -> Unit) {
                 }
             }
             Stateful(state, onRetry = { vm.load() }) { page ->
-                if (page.items.isEmpty()) EmptyBox("No musicians found", "Try another instrument, or post a request so musicians can come to you.")
+                if (page.items.isEmpty()) EmptyBox("No instrumentalists found", "Try another instrument, or post a request so instrumentalists can come to you.")
                 else LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(page.items, key = { it.userId }) { mu ->
                         Card(Modifier.fillMaxWidth().clickable { onOpen(mu.userId) }) {

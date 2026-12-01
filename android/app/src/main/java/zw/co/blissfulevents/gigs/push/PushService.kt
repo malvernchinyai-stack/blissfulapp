@@ -93,7 +93,7 @@ class PushService : FirebaseMessagingService() {
         val pi = PendingIntent.getActivity(this, message.messageId.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val channel = if (message.data["type"] == "message") "messages" else "bookings"
         val notif = NotificationCompat.Builder(this, channel)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_blissful)
             .setContentTitle(n.title)
             .setContentText(n.body)
             .setAutoCancel(true)

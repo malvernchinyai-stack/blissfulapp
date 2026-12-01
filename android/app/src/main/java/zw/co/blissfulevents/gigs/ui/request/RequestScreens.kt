@@ -131,7 +131,7 @@ fun RequestDetailScreen(
                     OwnerPositions(r, onOpenOffer, onOpenMusician)
                     if (r.status in listOf("draft", "open")) {
                         if (r.status == "draft") PrimaryButton("Publish request", busy = busy, onClick = {
-                            vm.act("Published — matching musicians have been notified.", { c.api.publish(id) }) { vm.replace(it) }
+                            vm.act("Published — matching instrumentalists have been notified.", { c.api.publish(id) }) { vm.replace(it) }
                         })
                         SecondaryButton(if (r.positions.any { it.filled > 0 }) "Close remaining positions" else "Cancel request", { confirmCancel = true })
                     }
@@ -142,7 +142,7 @@ fun RequestDetailScreen(
         }
     }
     if (confirmCancel) ConfirmDialog(
-        "Cancel this request?", "All open offers will be declined and musicians notified. Confirmed bookings are not affected.", "Cancel request",
+        "Cancel this request?", "All open offers will be declined and instrumentalists notified. Confirmed bookings are not affected.", "Cancel request",
         onConfirm = { confirmCancel = false; vm.act("Request closed.", { c.api.cancelRequest(id) }) { vm.replace(it) } },
         onDismiss = { confirmCancel = false }, destructive = true,
     )
@@ -166,7 +166,7 @@ private fun OwnerPositions(r: GigRequest, onOpenOffer: (Long) -> Unit, onOpenMus
             val forPos = offers.filter { it.positionId == p.id }
             SectionCard(title = "${p.instrument} · ${p.filled}/${p.quantity} booked · budget ${MoneyFormat.format(p.budgetMinor, r.currency)} each") {
                 if (p.status == "filled") Text("All places filled.", color = MaterialTheme.colorScheme.secondary)
-                else if (forPos.isEmpty()) Text("No offers yet. Matching musicians have been notified.", style = MaterialTheme.typography.bodySmall)
+                else if (forPos.isEmpty()) Text("No offers yet. Matching instrumentalists have been notified.", style = MaterialTheme.typography.bodySmall)
                 forPos.forEach { o -> OfferRow(o, onClick = { onOpenOffer(o.id) }, onMusician = { onOpenMusician(o.musicianId) }) }
             }
         }
@@ -182,7 +182,7 @@ private fun OfferRow(o: Offer, onClick: () -> Unit, onMusician: () -> Unit) {
                 if (mu != null) Avatar(mu.photoUrl, mu.stageName, 40.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(mu?.stageName ?: "Musician", style = MaterialTheme.typography.titleSmall, modifier = Modifier.clickable(onClick = onMusician))
+                    Text(mu?.stageName ?: "Instrumentalist", style = MaterialTheme.typography.titleSmall, modifier = Modifier.clickable(onClick = onMusician))
                     if (mu != null) Text("${mu.yearsExperience} yrs · ${mu.completedBookings} gigs", style = MaterialTheme.typography.bodySmall)
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -244,7 +244,7 @@ private fun SubmitOfferForm(r: GigRequest, onSubmitted: () -> Unit) {
     val msg by vm.message.collectAsState()
 
     SectionCard(title = "Make an offer") {
-        if (me?.hasMusicianProfile == false) Text("Complete your musician profile before making offers.", color = MaterialTheme.colorScheme.error)
+        if (me?.hasMusicianProfile == false) Text("Complete your instrumentalist profile before making offers.", color = MaterialTheme.colorScheme.error)
         openPositions.forEach { p ->
             Row(Modifier.fillMaxWidth().clickable { positionId = p.id }, verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.RadioButton(selected = positionId == p.id, onClick = { positionId = p.id })
@@ -302,10 +302,10 @@ fun OfferScreen(id: Long, onBack: () -> Unit, onOpenMusician: (Long) -> Unit, on
             Column(m.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(o.requestTitle ?: "Offer", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.clickable { onOpenRequest(o.requestId) })
                 Row { StatusChip(Labels.human(o.status)); Spacer(Modifier.width(8.dp)); Text("Version ${o.version}", style = MaterialTheme.typography.labelMedium) }
-                if (!isMusician) TextButton(onClick = { onOpenMusician(o.musicianId) }) { Text("View musician's profile, samples and reviews") }
+                if (!isMusician) TextButton(onClick = { onOpenMusician(o.musicianId) }) { Text("View instrumentalist's profile, samples and reviews") }
                 SectionCard(title = "Price") {
                     if (b != null) {
-                        MoneyLine("Musician's price", b.priceMinor, o.currency)
+                        MoneyLine("Instrumentalist's price", b.priceMinor, o.currency)
                         if (b.extrasMinor > 0) MoneyLine("Additional charges", b.extrasMinor, o.currency)
                         o.extrasNote?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         MoneyLine("Service fee (${b.feeBps / 100.0}%)", b.feeMinor, o.currency)
@@ -334,8 +334,8 @@ fun OfferScreen(id: Long, onBack: () -> Unit, onOpenMusician: (Long) -> Unit, on
                         SecondaryButton("Edit offer", { editOpen = true })
                         SecondaryButton("Withdraw offer", { confirmWithdraw = true })
                     } else {
-                        PrimaryButton("Book this musician", busy = busy, enabled = o.counterPriceMinor == null, onClick = { confirmAccept = true })
-                        if (o.counterPriceMinor != null) Text("Waiting for the musician to answer your counter-proposal.", style = MaterialTheme.typography.bodySmall)
+                        PrimaryButton("Book this instrumentalist", busy = busy, enabled = o.counterPriceMinor == null, onClick = { confirmAccept = true })
+                        if (o.counterPriceMinor != null) Text("Waiting for the instrumentalist to answer your counter-proposal.", style = MaterialTheme.typography.bodySmall)
                         SecondaryButton("Propose a different price", { counterOpen = true })
                         SecondaryButton("Decline offer", { confirmReject = true })
                     }
@@ -370,7 +370,7 @@ fun OfferScreen(id: Long, onBack: () -> Unit, onOpenMusician: (Long) -> Unit, on
                 },
                 dismissButton = { TextButton(onClick = { confirmAccept = false }) { Text("Back") } },
             )
-            if (counterOpen) PriceDialog("Propose a price", "The musician must accept before you can book at this price.", MoneyFormat.toInput(o.priceMinor),
+            if (counterOpen) PriceDialog("Propose a price", "The instrumentalist must accept before you can book at this price.", MoneyFormat.toInput(o.priceMinor),
                 onDismiss = { counterOpen = false }) { cents, note ->
                 counterOpen = false
                 vm.act("Counter-proposal sent.", { c.api.counter(id, CounterBody(cents, note)) }) { vm.replace(it) }
@@ -383,7 +383,7 @@ fun OfferScreen(id: Long, onBack: () -> Unit, onOpenMusician: (Long) -> Unit, on
     }
     if (confirmWithdraw) ConfirmDialog("Withdraw offer?", "The client will no longer see it. You can send a new offer while the request is open.", "Withdraw",
         onConfirm = { confirmWithdraw = false; vm.act("Offer withdrawn.", { c.api.withdrawOffer(id) }) { vm.replace(it) } }, onDismiss = { confirmWithdraw = false }, destructive = true)
-    if (confirmReject) ConfirmDialog("Decline this offer?", "The musician will be told you've chosen not to go ahead.", "Decline",
+    if (confirmReject) ConfirmDialog("Decline this offer?", "The instrumentalist will be told you've chosen not to go ahead.", "Decline",
         onConfirm = { confirmReject = false; vm.act("Offer declined.", { c.api.rejectOffer(id) }) { vm.replace(it) } }, onDismiss = { confirmReject = false }, destructive = true)
 }
 
@@ -420,7 +420,7 @@ fun ReportDialog(targetType: String, targetId: Long, onDone: (String) -> Unit) {
         title = { Text("Report") },
         text = {
             Column {
-                Text("Tell Blissful Studios what's wrong. Reports are confidential.")
+                Text("Tell Blissful Studio what's wrong. Reports are confidential.")
                 listOf("spam" to "Spam", "abuse" to "Abusive or offensive", "fraud" to "Scam or fraud", "safety" to "Safety concern", "other" to "Something else").forEach { (v, l) ->
                     Row(Modifier.fillMaxWidth().clickable { reason = v }, verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.material3.RadioButton(selected = reason == v, onClick = { reason = v }); Text(l)

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_plum">#FF3B1F4A</color>
-    <color name="brand_gold">#FFE0A526</color>
+    <!-- Blissful Studio logo colours -->
+    <color name="brand_purple">#FF4A0060</color>
+    <color name="brand_plum">#FF34013B</color>
+    <color name="brand_violet">#FF7A1FA2</color>
+    <color name="brand_gold">#FFF2B51C</color>
+    <color name="brand_amber">#FFD07000</color>
     <color name="brand_background">#FFFBF8FC</color>
-    <color name="ic_launcher_background">#FF3B1F4A</color>
+    <color name="ic_launcher_background">#FF3A0049</color>
 </resources>

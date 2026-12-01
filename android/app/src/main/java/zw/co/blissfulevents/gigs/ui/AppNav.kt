@@ -116,7 +116,7 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private val clientTabs = listOf(
     Tab(Routes.C_REQUESTS, "Requests", Icons.Filled.ViewList),
-    Tab(Routes.C_SEARCH, "Musicians", Icons.Filled.Search),
+    Tab(Routes.C_SEARCH, "Instrumentalists", Icons.Filled.Search),
     Tab(Routes.BOOKINGS, "Bookings", Icons.Filled.Event),
     Tab(Routes.INBOX, "Inbox", Icons.Filled.Notifications),
     Tab(Routes.ACCOUNT, "Account", Icons.Filled.AccountCircle),
@@ -135,7 +135,7 @@ fun AppRoot(deepLinkBookingId: Long?, deepLinkRequestId: Long?) {
     val auth by c.session.state.collectAsState()
     when (val a = auth) {
         AuthState.Unknown -> LoadingBox(label = "Signing you in")
-        AuthState.Unreachable -> ErrorBox(Failure("Can't reach Blissful Gigs. Check your connection.", "offline", offline = true), onRetry = { c.session.restore() })
+        AuthState.Unreachable -> ErrorBox(Failure("Can't reach Blissful Studio. Check your connection.", "offline", offline = true), onRetry = { c.session.restore() })
         AuthState.SignedOut -> SignedOutNav()
         is AuthState.SignedIn -> androidx.compose.runtime.key(a.me.activeRole) { SignedInNav(a.me.activeRole, deepLinkBookingId, deepLinkRequestId) }
     }

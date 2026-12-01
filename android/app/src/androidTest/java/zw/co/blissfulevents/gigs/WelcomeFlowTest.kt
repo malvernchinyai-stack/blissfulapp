@@ -19,7 +19,7 @@ class WelcomeFlowTest {
         rule.onNodeWithText("Next").performClick()
         rule.onNodeWithText("Next").performClick()
         rule.onNodeWithText("Create an account").performClick()
-        rule.onNodeWithText("I want to book musicians").assertIsDisplayed()
+        rule.onNodeWithText("I want to book instrumentalists").assertIsDisplayed()
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.onNodeWithText("I already have an account").performClick()
         rule.onNodeWithText("Forgot password?").assertIsDisplayed()

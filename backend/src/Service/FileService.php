@@ -63,6 +63,12 @@ final class FileService
             throw new \RuntimeException('Could not store upload');
         }
         chmod($dest, 0640);
+        if (str_starts_with($mime, 'image/') && !self::reencodeImage($dest, $mime)) {
+            @unlink($dest);
+            throw ApiError::validation(['file' => 'The image could not be processed. Try a JPEG or PNG photo.']);
+        }
+        clearstatcache(true, $dest);
+        $size = (int) filesize($dest);
         $retain = null;
         if ($purpose === 'verification') {
             $days = Settings::int('verification_doc_retention_days', 90);
@@ -74,6 +80,67 @@ final class FileService
             'created_at' => Clock::db(),
         ]);
         return ['id' => $id, 'mime' => $mime, 'size_bytes' => $size, 'url' => self::url($id, $rule['visibility'])];
+    }
+
+    /**
+     * Re-encodes an uploaded image in place. This drops all metadata (EXIF GPS location, camera
+     * details, embedded thumbnails) and anything hidden after the image data, applies the EXIF
+     * orientation so photos stay upright, and caps the longest side at 2048 px.
+     * Returns false if the image cannot be decoded. If GD is not installed the file is kept as-is.
+     */
+    public static function reencodeImage(string $path, string $mime): bool
+    {
+        if (!function_exists('imagecreatefromstring')) {
+            error_log('FileService: GD not available, image metadata not stripped');
+            return true;
+        }
+        $info = @getimagesize($path);
+        if ($info === false || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 40_000_000) {
+            return false; // unreadable, or so large that decoding could exhaust memory
+        }
+        $data = file_get_contents($path);
+        $img = $data === false ? false : @imagecreatefromstring($data);
+        if ($img === false) {
+            return false;
+        }
+        if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($path);
+            $angle = [3 => 180, 6 => -90, 8 => 90][(int) ($exif['Orientation'] ?? 1)] ?? 0;
+            if ($angle !== 0) {
+                $rotated = imagerotate($img, $angle, 0);
+                if ($rotated !== false) {
+                    $img = $rotated;
+                }
+            }
+        }
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $max = 2048;
+        if (max($w, $h) > $max) {
+            $scale = $max / max($w, $h);
+            $scaled = imagescale($img, max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale)), IMG_BICUBIC);
+            if ($scaled !== false) {
+                $img = $scaled;
+            }
+        }
+        $tmp = $path . '.tmp';
+        $ok = match ($mime) {
+            'image/png' => (static function () use ($img, $tmp): bool {
+                imagesavealpha($img, true);
+                return imagepng($img, $tmp, 6);
+            })(),
+            'image/webp' => function_exists('imagewebp') && (static function () use ($img, $tmp): bool {
+                imagesavealpha($img, true);
+                return imagewebp($img, $tmp, 85);
+            })(),
+            default => imagejpeg($img, $tmp, 85),
+        };
+        if (!$ok || !is_file($tmp) || !rename($tmp, $path)) {
+            @unlink($tmp);
+            return false;
+        }
+        chmod($path, 0640);
+        return true;
     }
 
     public static function url(?int $fileId, string $visibility = 'public'): ?string

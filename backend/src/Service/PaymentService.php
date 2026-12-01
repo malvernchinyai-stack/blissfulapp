@@ -15,8 +15,8 @@ use Blissful\Support\Log;
 use Blissful\Support\Money;
 
 /**
- * Payment status is tracked independently of booking status. Blissful Studios collects the client's
- * payment as merchant of record and pays musicians out after the dispute window; this is NOT escrow.
+ * Payment status is tracked independently of booking status. Blissful Studio collects the client's
+ * payment as merchant of record and pays instrumentalists out after the dispute window; this is NOT escrow.
  * Every state change is idempotent: duplicate callbacks, retries and polls cannot double-apply.
  */
 final class PaymentService
@@ -72,7 +72,7 @@ final class PaymentService
         $payment = $db->one('SELECT * FROM payments WHERE id = ?', [$id]);
         $email = (string) $db->value('SELECT email FROM users WHERE id = ?', [$userId]);
         try {
-            $init = $provider->initiate($payment, $email, 'Blissful Gigs booking #' . $bookingId);
+            $init = $provider->initiate($payment, $email, 'Blissful Studio booking #' . $bookingId);
         } catch (\Throwable $e) {
             $db->exec("UPDATE payments SET status = 'failed', updated_at = ? WHERE id = ?", [Clock::db(), $id]);
             Log::error('payment_initiate_failed', ['payment_id' => $id, 'error' => $e->getMessage()]);

@@ -76,7 +76,7 @@ final class SafetyService
             $db->exec("UPDATE bookings SET status = 'disputed', version = version + 1, updated_at = ? WHERE id = ?", [$now, $bookingId]);
             $db->insert('booking_events', ['booking_id' => $bookingId, 'actor_id' => $userId, 'event' => 'disputed', 'created_at' => $now]);
             $other = (int) $b['client_id'] === $userId ? (int) $b['musician_id'] : (int) $b['client_id'];
-            NotificationService::send($other, 'dispute_opened', 'A problem was reported', 'Blissful Studios support will review this booking and contact you.',
+            NotificationService::send($other, 'dispute_opened', 'A problem was reported', 'Blissful Studio support will review this booking and contact you.',
                 ['booking_id' => $bookingId], "dispute:{$bookingId}");
         });
         return (new BookingService())->detail($bookingId, $userId);

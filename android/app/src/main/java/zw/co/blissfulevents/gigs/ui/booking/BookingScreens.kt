@@ -168,14 +168,14 @@ fun BookingDetailScreen(
                     InfoRow("Arrive for setup", if (b.setupMinutes > 0) "${b.setupMinutes} min before start" else null)
                     InfoRow("Where", listOfNotNull(b.venueName, b.area, b.city).joinToString(", "))
                     InfoRow("Address", b.venueAddress)
-                    InfoRow(if (isClient) "Musician" else "Client", (other.stageName ?: other.name ?: "") + (other.phone?.let { " · $it" } ?: ""))
+                    InfoRow(if (isClient) "Instrumentalist" else "Client", (other.stageName ?: other.name ?: "") + (other.phone?.let { " · $it" } ?: ""))
                     TextButton(onClick = { if (isClient) onOpenMusician(other.userId) else onOpenClient(other.userId) }) { Text("View profile") }
                     InfoRow("Equipment at venue", b.equipmentAvailable)
                     InfoRow("Rehearsal", b.rehearsalNotes)
                     InfoRow("Travel & parking", b.travelNotes)
                 }
                 SectionCard(title = "Agreed price") {
-                    MoneyLine("Musician's price", b.price.priceMinor, b.currency)
+                    MoneyLine("Instrumentalist's price", b.price.priceMinor, b.currency)
                     if (b.price.extrasMinor > 0) MoneyLine("Additional charges", b.price.extrasMinor, b.currency)
                     MoneyLine("Service fee", b.price.feeMinor, b.currency)
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -203,7 +203,7 @@ fun BookingDetailScreen(
                 b.dispute?.let { d ->
                     SectionCard(title = "Problem reported") {
                         Text("Reason: ${Labels.human(d.reason)} · ${Labels.human(d.status)}")
-                        Text(d.resolution ?: "Blissful Studios support is reviewing this booking and will contact both of you.", style = MaterialTheme.typography.bodySmall)
+                        Text(d.resolution ?: "Blissful Studio support is reviewing this booking and will contact both of you.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 if (b.status == "cancelled") SectionCard(title = "Cancelled") {
@@ -234,7 +234,7 @@ fun BookingDetailScreen(
                         if (q != null && isClient) {
                             if (q.chargeMinor == 0L) append("No cancellation charge applies at this time.")
                             else append("Under the agreed policy a charge of ${MoneyFormat.format(q.chargeMinor, q.currency)} applies (${q.chargeBps / 100}%). If you've paid, ${MoneyFormat.format(q.refundIfPaidMinor, q.currency)} will be refunded.")
-                        } else append("The client is not charged when a musician cancels, and any payment is refunded.")
+                        } else append("The client is not charged when an instrumentalist cancels, and any payment is refunded.")
                     }
                     ConfirmDialog("Cancel booking?", body, "Cancel booking", inputLabel = "Reason (required)", minInput = 5, destructive = true,
                         onConfirm = { reason -> dialog = null; vm.act("Booking cancelled.", { c.api.cancelBooking(id, ReasonBody(reason)) }) { vm.replace(it) } },
@@ -284,7 +284,7 @@ private fun DisputeDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> U
         title = { Text("Report a problem") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("This pauses completion and payout while Blissful Studios reviews what happened.")
+                Text("This pauses completion and payout while Blissful Studio reviews what happened.")
                 listOf("no_show" to "No-show", "late" to "Very late", "quality" to "Service not as agreed", "payment" to "Payment issue",
                     "conduct" to "Behaviour", "other" to "Other").forEach { (v, l) ->
                     Row(Modifier.fillMaxWidth().clickable { reason = v }, verticalAlignment = Alignment.CenterVertically) {
@@ -411,7 +411,7 @@ fun ChatScreen(bookingId: Long, onBack: () -> Unit) {
             loading -> LoadingBox(m)
             error != null -> ErrorBox(error!!, onRetry = { loading = true; scope.launch { poll() } }, modifier = m)
             else -> Column(m.fillMaxSize().imePadding()) {
-                Text("Keep payments and arrangements in the app so they're covered by Blissful Studios support.",
+                Text("Keep payments and arrangements in the app so they're covered by Blissful Studio support.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp))
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(messages, key = { it.id }) { msg -> Bubble(msg, onLongPress = { if (!msg.mine) reportId = msg.id }) }

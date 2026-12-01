@@ -60,24 +60,31 @@ import zw.co.blissfulevents.gigs.ui.common.PrimaryButton
 import zw.co.blissfulevents.gigs.ui.common.SecondaryButton
 import zw.co.blissfulevents.gigs.ui.container
 import zw.co.blissfulevents.gigs.ui.theme.Gold
-import zw.co.blissfulevents.gigs.ui.theme.Plum
+import zw.co.blissfulevents.gigs.ui.theme.Purple
+import zw.co.blissfulevents.gigs.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 
 private val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".take(100)
 
 private data class Slide(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val body: String)
 
 private val slides = listOf(
-    Slide(Icons.Filled.Celebration, "Live music for every occasion", "Church services, weddings, conferences and parties — post what you need and the right musicians come to you."),
-    Slide(Icons.Filled.Handshake, "Compare offers, then choose", "Set your budget. Musicians respond with their price and message. Compare ratings, experience and availability."),
-    Slide(Icons.Filled.LibraryMusic, "Musicians: get booked", "Show your instruments, samples and rates. Get notified about gigs near you and send offers in seconds."),
+    Slide(Icons.Filled.Celebration, "Live music for every occasion", "Church services, weddings, conferences and parties — post what you need and the right instrumentalists come to you."),
+    Slide(Icons.Filled.Handshake, "Compare offers, then choose", "Set your budget. Instrumentalists respond with their price and message. Compare ratings, experience and availability."),
+    Slide(Icons.Filled.LibraryMusic, "Instrumentalists: get booked", "Show your instruments, samples and rates. Get notified about gigs near you and send offers in seconds."),
 )
 
 @Composable
 fun WelcomeScreen(onSignUp: () -> Unit, onSignIn: () -> Unit) {
     val pager = rememberPagerState { slides.size }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().background(Plum).systemBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Purple).systemBarsPadding()) {
         EnvironmentBanner()
+        Image(
+            painterResource(R.drawable.brand_mark), contentDescription = "Blissful Studio",
+            modifier = Modifier.padding(top = 24.dp).height(72.dp).align(Alignment.CenterHorizontally),
+        )
         HorizontalPager(pager, Modifier.weight(1f)) { i ->
             val s = slides[i]
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -97,7 +104,7 @@ fun WelcomeScreen(onSignUp: () -> Unit, onSignIn: () -> Unit) {
             }
         }
         Column(Modifier.padding(24.dp)) {
-            Text("Blissful Gigs · by Blissful Studios", color = Gold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("Blissful Studio · by Blissful Events & Facilities", color = Gold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(16.dp))
             if (pager.currentPage < slides.size - 1) {
                 PrimaryButton("Next", { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } })
@@ -153,8 +160,8 @@ fun SignUpScreen(onBack: () -> Unit, onVerify: (String) -> Unit, onOpenTerms: ()
     val f = error?.fields.orEmpty()
     AppScaffold("Create account", onBack = onBack) { m ->
         Column(m.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("How will you mainly use Blissful Gigs?", style = MaterialTheme.typography.titleMedium)
-            listOf("client" to "I want to book musicians", "musician" to "I'm a musician offering my services").forEach { (value, label) ->
+            Text("How will you mainly use Blissful Studio?", style = MaterialTheme.typography.titleMedium)
+            listOf("client" to "I want to book instrumentalists", "musician" to "I'm an instrumentalist offering my services").forEach { (value, label) ->
                 Row(Modifier.fillMaxWidth().selectable(selected = role == value, onClick = { role = value }, role = Role.RadioButton).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = role == value, onClick = null)

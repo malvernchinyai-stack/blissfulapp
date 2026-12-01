@@ -144,7 +144,7 @@ final class RequestService
         $db = Db::get();
         $m = $db->one('SELECT * FROM musician_profiles WHERE user_id = ?', [$musicianId]);
         if ($m === null) {
-            throw ApiError::conflict('musician_profile_required', 'Create your musician profile to see requests.');
+            throw ApiError::conflict('musician_profile_required', 'Create your instrumentalist profile to see requests.');
         }
         $params = [Clock::db(), Clock::db(), $musicianId, $musicianId, $musicianId, $musicianId];
         $where = "r.status = 'open' AND r.offer_deadline > ? AND r.starts_at > ? AND r.client_id <> ?
